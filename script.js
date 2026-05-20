@@ -73,7 +73,13 @@ form.addEventListener('submit', (event) => {
 });
 
 resetButton.addEventListener('click', () => {
-  form.reset();
+  form.querySelectorAll('input').forEach((input) => {
+    input.value = '';
+  });
+
+  form.querySelectorAll('select').forEach((select) => {
+    select.value = '';
+  });
   resultBlock.classList.remove('risk-low', 'risk-medium', 'risk-high');
   riskValue.textContent = '—';
   riskLabel.textContent = 'Введите параметры и нажмите «Рассчитать».';
