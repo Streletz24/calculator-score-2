@@ -3,6 +3,7 @@ const resetButton = document.getElementById('reset');
 const resultBlock = document.getElementById('result');
 const riskValue = resultBlock.querySelector('.risk-value');
 const riskLabel = resultBlock.querySelector('.risk-label');
+const hint = resultBlock.querySelector('.hint');
 
 const regionMultiplier = {
   low: 1.0,
@@ -22,8 +23,10 @@ function calculateScore2(input) {
   const pressureEffect = (input.sbp - 120) * 0.035;
   const cholesterolRatio = clamp(input.cholesterol / input.hdl, 1.8, 8);
   const lipidEffect = (cholesterolRatio - 3.5) * 1.05;
+  const bmi = input.weight / ((input.height / 100) ** 2);
+  const bmiEffect = bmi < 18.5 ? 0.3 : bmi < 25 ? 0 : bmi < 30 ? 0.7 : 1.4;
 
-  const raw = 2 + ageEffect + sexEffect + smokeEffect + pressureEffect + lipidEffect;
+  const raw = 2 + ageEffect + sexEffect + smokeEffect + pressureEffect + lipidEffect + bmiEffect;
   const adjusted = raw * regionMultiplier[input.region];
   return clamp(adjusted, 1, 35);
 }
@@ -52,6 +55,8 @@ form.addEventListener('submit', (event) => {
     sbp: Number(document.getElementById('sbp').value),
     cholesterol: Number(document.getElementById('cholesterol').value),
     hdl: Number(document.getElementById('hdl').value),
+    height: Number(document.getElementById('height').value),
+    weight: Number(document.getElementById('weight').value),
     region: document.getElementById('region').value
   };
 
@@ -63,6 +68,8 @@ form.addEventListener('submit', (event) => {
 
   riskValue.textContent = `${score.toFixed(1)}%`;
   riskLabel.textContent = category.label;
+  const bmi = input.weight / ((input.height / 100) ** 2);
+  hint.textContent = `ИМТ: ${bmi.toFixed(1)}. Это демонстрационный расчёт, обратитесь к врачу для клинической оценки.`;
 });
 
 resetButton.addEventListener('click', () => {
@@ -70,4 +77,5 @@ resetButton.addEventListener('click', () => {
   resultBlock.classList.remove('risk-low', 'risk-medium', 'risk-high');
   riskValue.textContent = '—';
   riskLabel.textContent = 'Введите параметры и нажмите «Рассчитать».';
+  hint.textContent = 'Внимание: это демонстрационный web-калькулятор SCORE2 для ориентировочной оценки. Для клинических решений используйте официальные таблицы и консультацию врача.';
 });
